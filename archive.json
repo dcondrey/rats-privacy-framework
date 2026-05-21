@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-05-14T03:23:11.764408+00:00",
+  "timestamp": "2026-05-21T03:37:47.908505+00:00",
   "repo": "CrypticForest/rats-privacy-framework",
   "labels": [
     {
@@ -80,7 +80,7 @@
       "labels": [],
       "body": "I have made an attempt to make the data minization aspect stronger in the draft.\r\nWhile I have made several changes, I am only about 80% happy with the edits. So, there will be more work.",
       "createdAt": "2026-05-12T14:42:21Z",
-      "updatedAt": "2026-05-12T14:42:21Z",
+      "updatedAt": "2026-05-20T16:46:56Z",
       "baseRepository": "CrypticForest/rats-privacy-framework",
       "baseRefName": "main",
       "baseRefOid": "13ebd3b44c0b0520448aa9597594d2afa3d1696c",
@@ -91,8 +91,223 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
-      "reviews": []
+      "comments": [
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Another phrase that we could use in the Abstract / Intro is: \r\n\r\n    \"The RATS Architecture does not consider that the Verifier or Relying Party could be malicious and coercively using Remote Attestation to extract sensitive data from an Attester. This motivates the need for the Verifier or Relying Party to be authenticated and for the Attester producing Evidence and the honest Verifier producing Attestation Results to minimize the amount of data disclosed.\"",
+          "createdAt": "2026-05-20T16:45:08Z",
+          "updatedAt": "2026-05-20T16:46:56Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOQ91nJc8AAAABAfJSHw",
+          "commit": {
+            "abbreviatedOid": "22f5166"
+          },
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "CHANGES_REQUESTED",
+          "body": "",
+          "createdAt": "2026-05-20T10:39:54Z",
+          "updatedAt": "2026-05-20T15:53:52Z",
+          "comments": [
+            {
+              "originalPosition": 74,
+              "body": "Add:\n\nIn addition to claims being sensitive in a PII sense, they can also be sensitive in a security sense; being able to view the complete configuration state of a device can greatly aid an attacker in compromising that device for example the manifest of firmware and software versions tells an attacker which known vulnerabilities to try, and the configuration state of the device (such as an increase in the boot counter) could give the attacker confirmation that the attack was successful.",
+              "createdAt": "2026-05-20T10:39:54Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 78,
+              "body": "```suggestion\nOverly-verbose Attestation Results can further propagate the privacy risks even when the original Evidence is never disclosed to the Relying Party.\n```",
+              "createdAt": "2026-05-20T10:40:45Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 79,
+              "body": "```suggestion\nThe privacy problem is therefore multi-faceted: sensitive Evidence needs to be protected from passive eavesdroppers in transit to the Verifier, the Verifier needs to be authenticated and authorized to view sensitive Evidence, and Attestation Results disclosed to Relying Parties needs to minimize the inclusion of sensitive claims.\n```",
+              "createdAt": "2026-05-20T10:42:37Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 111,
+              "body": "This framing of the document is excellent !",
+              "createdAt": "2026-05-20T10:50:26Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 134,
+              "body": "```suggestion\nThe RATS Verifier can act as an Identity Provider vouching for the identity of the Attester in the limited sense that it can include identifier claims in Attestation Results, but RATS Verifier goes beyond the scope of [RFC6973] establishing, maintaining, securing, and vouching for claims about the entire posture of Attester beyond merely its identity.\n```",
+              "createdAt": "2026-05-20T10:56:53Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 135,
+              "body": "```suggestion\nTherefore,, this analogy is not intended to be read too broadly.\n```",
+              "createdAt": "2026-05-20T10:57:21Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 153,
+              "body": "```suggestion\nHowever, object encryption can still be useful for protecting Evidence from intermediaries, logging systems, queueing infrastructure, or Presenters that are not authorized to inspect the Evidence, which is especially relevant in cloud environments where TLS is terminated at the network edge.\n```",
+              "createdAt": "2026-05-20T11:01:51Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 159,
+              "body": "```suggestion\nEncrypting the Evidence for the Verifier changes this property: the Relying Party can carry the Evidence to the Verifier without learning its sensitive contents, or being legally responsible for the correct handling of this content.\n```",
+              "createdAt": "2026-05-20T11:03:15Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 162,
+              "body": "However, another privacy assumption of the background check model needs to be challenged: that anyone with network access to the Attester is allowed to present themselves as an authorized Verifier. Mitigation of this risk requires introduction of a mechanism into RATS whereby an Attester can authenticate a Verifier, either explicitly or implicitly as part of the process of releasing Evidence.",
+              "createdAt": "2026-05-20T11:09:14Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 176,
+              "body": "```suggestion\nVerifiers producing Attestation Results SHOULD also be aware of the classification of claims in a given Evidence format, and have appropriate policy for transforming sensitive claims into Attestation Results.\n```",
+              "createdAt": "2026-05-20T11:24:16Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 199,
+              "body": "```suggestion\nSometimes Attester Identifiers are hiding in places that even the implementers might not be aware of, such as DNs, certificate serial numbers, public keys of certificates issued to the hardware at manufacture-time, or stable values in Endorsements. Implementers need to be especially aware of multiple claims being used in aggregate to form a stable fingerprint that can be used as a stand-in for an identifier, as described in the next section.\n```",
+              "createdAt": "2026-05-20T11:38:21Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 231,
+              "body": "```suggestion\nThe main privacy concern is that Vendor Info can enable policy decisions based on implementation provenance rather than protocol compliance, including proprietary vendor lock-in, forced obsolescence, or other exclusion of otherwise compliant and interoperable implementations.\n```",
+              "createdAt": "2026-05-20T11:44:10Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 233,
+              "body": "I don't actually think this point is restricted to the open internet. I would be pissed, for example, if my phone refused to connect to some off-brand bluetooth headphones because Apple is in some patent dispute with my headphone's manufacturer. You would think it's the headphone's right to mask its vendor info from the phone and present as \"Generic Headset 01\"; and as long as it's a compliant BT implementation, that ought to be fine.\n\nBut I'm not sure exactly how to re-phrase this.",
+              "createdAt": "2026-05-20T11:46:20Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 246,
+              "body": "```suggestion\nThe technical framework presented here requires conformant implementations to apply privacy controls at two different information disclosure points.\n```",
+              "createdAt": "2026-05-20T12:01:01Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 249,
+              "body": "```suggestion\nThey maintain lists of Trusted Verifiers (either directly, or via chaining to a store of trusted roots) and the categories of sensitive claims that those Verifiers are authorized to request.\n```",
+              "createdAt": "2026-05-20T12:01:55Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 253,
+              "body": "```suggestion\nThey minimize the content of Attestation Results and MAY use Attestation Result formats based on Selective Disclosure or Zero-Knowledge Proof technologies when the Relying Party's policy can be satisfied without revealing detailed claims.\n```",
+              "createdAt": "2026-05-20T12:03:44Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 253,
+              "body": "Does such a thing actually exist currently, or is this conjectural?",
+              "createdAt": "2026-05-20T12:03:59Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 260,
+              "body": "```suggestion\nConformant Clients SHOULD have a mechanism to restrict released information based on the authorization level of the Verifier. A simple all-or-nothing approach would be refuse to return any Evidence except to authorized Verifiers who can access the entire content. Or, an Attester might have a \"public\" version of the Evidence with only minimal content. Or, an Attester might have a complex mechanism to authorize a given Verifier for a given category of claims or even for specific claims.\n```",
+              "createdAt": "2026-05-20T12:09:07Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 278,
+              "body": "```suggestion\nWhen the Conceptual Message Wrapper (CMW) {{CMW}} is used, the choice of encryption envelope SHOULD match the underlying Evidence encoding in order to reduce parser burden.\n\nThis specification does not preclude the development of additional or proprietary Evidence formats which are free to specify their own object encryption mechanism, provided that it is compliant with the privacy objectives laid out in this document.\n```",
+              "createdAt": "2026-05-20T12:12:30Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 284,
+              "body": "I'm gonna challenge this MUST because binding object encryption to the protocol context is ill-defined, and might not always be possible.\n\nFor example, I would interpret the current wording to mean that some kind of protocol transaction nonce needs to be bound to the KDF's AdditionalInfo parameter when deriving the DEK, but I'm not sure that all encryption envelop protocols expose a parameter like that, and also I'm making a lot of assumptions in jumping from the current wording to a solution like that.",
+              "createdAt": "2026-05-20T12:14:30Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 304,
+              "body": "I'm wondering if this encourages the AR to be so generic that it is no longer bound to the Attester.\n\nMetaphor: if I'm buying a used car and I request an accident history, and you remove the car's VIN from the history for privacy reasons, now I have a document that proves that some car somewhere has a clean history, which is effectively useless.\n\nWe probably need a bigger discussion of the tradeoffs of including identifiers, nonces, etc in ARs.",
+              "createdAt": "2026-05-20T12:23:18Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 312,
+              "body": "```suggestion\nSelective Disclosure is useful when an Attestation Result contains multiple claims, but a Relying Party is authorized to learn only a subset of them and the Verifier does not want to, or due to the network protocol is not capable of, producing per-Relying Party Attestation Results.\n```",
+              "createdAt": "2026-05-20T15:27:42Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 310,
+              "body": "While this is really cool; even if SD-JWT and SD-CWT exist as primitives, using them in RATS probably requires additional specification, so I fear this might slow down / distract from the main purpose of this document.\n\nMaybe this section should be slimmed down to serve as a call-for-future-work into integrating SD, ZKP, and PrivacyPass into RATS, rather than attempting to sketch a solution?",
+              "createdAt": "2026-05-20T15:29:09Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 379,
+              "body": "```suggestion\nAttesters and Presenters MUST authenticate the Verifier's encryption credential and check it against the applicable trust anchor store and claim-category authorization policy before releasing sensitive Evidence.\nFurthermore, this provides only implicit authentication of the Verifier under the assumption that only a Verifier in possession of the corresponding private key will be able to decrypt the Evidence instead of an explicit authentication step prior to transmitting the Evidence. For most deployments, this difference will be inconsequential.\n```",
+              "createdAt": "2026-05-20T15:37:01Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 383,
+              "body": "The SHOULD here differs from a MUST above (line 271). I think the SHOULD is better.\n\nI am also not convinced that it is necessary; if the Evidence itself contains a nonce or transaction ID or something, then you don't necessarily need to duplicate that at the encryption envelope layer.",
+              "createdAt": "2026-05-20T15:39:59Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 385,
+              "body": "YYAAAAAASSSSS Use Guiliano's term \"coercive use of RATS\". We should find a way to work that into the introduction.",
+              "createdAt": "2026-05-20T15:42:21Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 394,
+              "body": "```suggestion\nDeployments handling sensitive Evidence or Attestation Results SHOULD define retention, logging, and audit requirements for Verifiers and Relying Parties.\nWhere the content of the claims could be subject to legal data retention or data handling regulations, decryption and processing of the Evidence SHOULD be done within a contained Verifier module.\n```",
+              "createdAt": "2026-05-20T15:45:38Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 421,
+              "body": "Actually, we've learned through JP's PKIX Evidence EKU disaster that LAMPS doesn't have a monopoly on the OID registry; and we should just add the OID registration here.",
+              "createdAt": "2026-05-20T15:46:56Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 399,
+              "body": "```suggestion\nThe main privacy principle in this document is categorization of claims according to sensitivity level, protection of Evidence against passive eavesdroppers, and recipient-specific data minimization.\n```",
+              "createdAt": "2026-05-20T15:48:29Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 404,
+              "body": "```suggestion\nEncrypting Evidence for the Verifier, and proper authentication of the Verifier's encryption key against a trust store, is therefore especially important in the Background-Check Model.\n```",
+              "createdAt": "2026-05-20T15:49:35Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 408,
+              "body": "```suggestion\nCombinations of claim values, credential type, issuer, issuance time, validity window, policy identifiers, and proof metadata can become a fingerprint.\nIn the case where the Evidence is used to issue a credential such as an X.509 certificate {{?draft-ietf-lamps-csr-attestation-26}}, that certificate acts as an Attestation Result, and the credential itself becomes a fingerprint that can be used to link any subsequent use of the credential back to the Attester.\n```",
+              "createdAt": "2026-05-20T15:52:52Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            },
+            {
+              "originalPosition": 408,
+              "body": "The draft-ref syntax might not be right. Might have to fix it after merging.",
+              "createdAt": "2026-05-20T15:53:14Z",
+              "updatedAt": "2026-05-20T15:53:52Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
