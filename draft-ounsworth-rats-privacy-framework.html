@@ -6,28 +6,27 @@
 <meta content="initial-scale=1.0" name="viewport">
 <title>Privacy Framework for Remote ATtestation procedureS</title>
 <meta content="Mike Ounsworth" name="author">
-<meta content="
-       Remote Attestation Evidence, ie the measured running state of a device, can sometimes contain sensitive data that requires sensitive handling.
-This document defines several categories of sensitive measured claims, including Personally Identifiable Information (PII), Device Identifiers such as serial numbers or fingerprints which can be used for tracking and therefore act as a proxy for PII, and Vendor Info which can be used to enforce vendor lock-in and thus threaten the openness and interoperability of the Internet. 
-       This document provides a framework whereby compliant devices categorize the claims they are capable of producing, maintain trust stores of Trusted Verifiers, and will only release sensitive claims to Verifiers in the correct trust store, and the sensitive claims only leave the device encrypted for a certificate belonging to the Trusted Verifier. This framework provides both access control for sensitive evidence claims, as well as transport confidentiality to protect against incidental logging and monitoring. 
-    " name="description">
-<meta content="xml2rfc 3.31.0" name="generator">
+<meta content="Hannes Tschofenig" name="author">
+<meta content='
+       This document identifies an omission in the Remote ATestation procedureS architecture where an Attester can be forced to disclose sensitive information to a malicious Verifier, or victim Verifier to a malicious Relying Party. This over-disclosure can include revealing sensitive measurements, stable identifiers, device fingerprints, vendor information, or conclusions derived from Evidence. We term this "Coercive use of RATS".  This document defines a privacy framework for Remote Attestation that identifies this threat surfaces; classifies claims produced by Attesters and Presenters; restricts sensitive Evidence to authorized Trusted Verifiers using confidentiality protection; and describes privacy-preserving Attestation Results based on data minimization, Selective Disclosure, and Zero-Knowledge Proofs. 
+    ' name="description">
+<meta content="xml2rfc 3.33.0" name="generator">
 <meta content="remote attestation" name="keyword">
 <meta content="privacy" name="keyword">
 <meta content="draft-ounsworth-rats-privacy-framework-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.31.0
-    Python 3.12.12
+  xml2rfc 3.33.0
+    Python 3.12.13
     ConfigArgParse 1.7
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
     lxml 6.0.2
-    platformdirs 4.5.1
+    platformdirs 4.9.6
     pycountry 24.6.1
     PyYAML 6.0.3
-    requests 2.32.5
-    wcwidth 0.2.14
+    requests 2.33.1
+    wcwidth 0.7.0
 -->
 <link href="draft-ounsworth-rats-privacy-framework.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -168,7 +167,7 @@ This document defines several categories of sensitive measured claims, including
   font-weight: 400;
   font-display: swap;
   src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: 'Oxygen Mono';
@@ -176,7 +175,8 @@ This document defines several categories of sensitive measured claims, including
   font-weight: 400;
   font-display: swap;
   src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 }
 
 @font-face {
@@ -568,6 +568,7 @@ aside, blockquote {
 }
 blockquote {
   margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
 }
 cite {
   display: block;
@@ -638,7 +639,7 @@ a.pilcrow {
   }
 }
 @media not print {
-  :hover > a.pilcrow {
+  :hover > a.pilcrow, a.pilcrow:focus {
     opacity: 1;
   }
   a.pilcrow[href]:hover {
@@ -1046,11 +1047,11 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">RATS Privacy Framework</td>
-<td class="right">January 2026</td>
+<td class="right">May 2026</td>
 </tr></thead>
 <tfoot><tr>
-<td class="left">Ounsworth</td>
-<td class="center">Expires 25 July 2026</td>
+<td class="left">Ounsworth &amp; Tschofenig</td>
+<td class="center">Expires 22 November 2026</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1063,17 +1064,21 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <dd class="internet-draft">draft-ounsworth-rats-privacy-framework-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-01-21" class="published">21 January 2026</time>
+<time datetime="2026-05-21" class="published">21 May 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2026-07-25">25 July 2026</time></dd>
-<dt class="label-authors">Author:</dt>
+<dd class="expires"><time datetime="2026-11-22">22 November 2026</time></dd>
+<dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
       <div class="author-name">M. Ounsworth</div>
 <div class="org">Cryptic Forest Software</div>
+</div>
+<div class="author">
+      <div class="author-name">H. Tschofenig</div>
+<div class="org">UniBw M.</div>
 </div>
 </dd>
 </dl>
@@ -1081,9 +1086,7 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <h1 id="title">Privacy Framework for Remote ATtestation procedureS</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">Remote Attestation Evidence, ie the measured running state of a device, can sometimes contain sensitive data that requires sensitive handling.
-This document defines several categories of sensitive measured claims, including Personally Identifiable Information (PII), Device Identifiers such as serial numbers or fingerprints which can be used for tracking and therefore act as a proxy for PII, and Vendor Info which can be used to enforce vendor lock-in and thus threaten the openness and interoperability of the Internet.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
-<p id="section-abstract-2">This document provides a framework whereby compliant devices categorize the claims they are capable of producing, maintain trust stores of Trusted Verifiers, and will only release sensitive claims to Verifiers in the correct trust store, and the sensitive claims only leave the device encrypted for a certificate belonging to the Trusted Verifier. This framework provides both access control for sensitive evidence claims, as well as transport confidentiality to protect against incidental logging and monitoring.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document identifies an omission in the Remote ATestation procedureS architecture where an Attester can be forced to disclose sensitive information to a malicious Verifier, or victim Verifier to a malicious Relying Party. This over-disclosure can include revealing sensitive measurements, stable identifiers, device fingerprints, vendor information, or conclusions derived from Evidence. We term this "Coercive use of RATS".  This document defines a privacy framework for Remote Attestation that identifies this threat surfaces; classifies claims produced by Attesters and Presenters; restricts sensitive Evidence to authorized Trusted Verifiers using confidentiality protection; and describes privacy-preserving Attestation Results based on data minimization, Selective Disclosure, and Zero-Knowledge Proofs.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <div id="status-of-memo">
 <section id="section-boilerplate.1">
@@ -1104,7 +1107,7 @@ This document defines several categories of sensitive measured claims, including
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 25 July 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 22 November 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1134,13 +1137,22 @@ This document defines several categories of sensitive measured claims, including
         </h2>
 <nav class="toc"><ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
-            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+            <p id="section-toc.1-1.1.1"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
-                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-the-problem" class="internal xref">The Problem</a></p>
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-problem-statement" class="internal xref">Problem Statement</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
-                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-the-framework" class="internal xref">The Framework</a></p>
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-threat-surfaces" class="internal xref">Threat Surfaces</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.3">
+                <p id="section-toc.1-1.1.2.3.1" class="keepWithNext"><a href="#section-1.3" class="auto internal xref">1.3</a>.  <a href="#name-the-framework" class="internal xref">The Framework</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.4">
+                <p id="section-toc.1-1.1.2.4.1"><a href="#section-1.4" class="auto internal xref">1.4</a>.  <a href="#name-rfc-6973-identity-roles-in-" class="internal xref">RFC 6973 Identity Roles in RATS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.5">
+                <p id="section-toc.1-1.1.2.5.1"><a href="#section-1.5" class="auto internal xref">1.5</a>.  <a href="#name-rats-topologies-and-privacy" class="internal xref">RATS Topologies and Privacy</a></p>
 </li>
             </ul>
 </li>
@@ -1151,16 +1163,19 @@ This document defines several categories of sensitive measured claims, including
             <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-classification-of-claims" class="internal xref">Classification of Claims</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
-                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-pii" class="internal xref">PII</a></p>
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-identity-related-informatio" class="internal xref">Identity-Related Information</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
-                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-devid" class="internal xref">DevID</a></p>
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-attester-identifiers" class="internal xref">Attester Identifiers</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
-                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-vendor-info" class="internal xref">Vendor Info</a></p>
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-fingerprints" class="internal xref">Fingerprints</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
-                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-unclassified" class="internal xref">Unclassified</a></p>
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-vendor-info" class="internal xref">Vendor Info</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-unclassified" class="internal xref">Unclassified</a></p>
 </li>
             </ul>
 </li>
@@ -1173,30 +1188,45 @@ This document defines several categories of sensitive measured claims, including
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
                 <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-evidence-encryption" class="internal xref">Evidence Encryption</a></p>
 </li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-attestation-result-minimiza" class="internal xref">Attestation Result Minimization</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-selective-disclosure-in-att" class="internal xref">Selective Disclosure in Attestation Results</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
+                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-zero-knowledge-proofs-in-at" class="internal xref">Zero-Knowledge Proofs in Attestation Results</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6">
+                <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-relationship-to-privacy-pas" class="internal xref">Relationship to Privacy Pass</a></p>
+</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
             <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
-            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
-            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-references" class="internal xref">References</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
-                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
-                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
 </li>
             </ul>
 </li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
-            <p id="section-toc.1-1.8.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
-</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
-            <p id="section-toc.1-1.9.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
 </li>
         </ul>
 </nav>
@@ -1207,39 +1237,112 @@ This document defines several categories of sensitive measured claims, including
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<div id="the-problem">
+<div id="problem-statement">
 <section id="section-1.1">
-        <h3 id="name-the-problem">
-<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-the-problem" class="section-name selfRef">The Problem</a>
+        <h3 id="name-problem-statement">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-problem-statement" class="section-name selfRef">Problem Statement</a>
         </h3>
-<p id="section-1.1-1">In its conception, remote attestation focuses on measured boot where measurement claims evidence typically consists of measurements of hardware and firmware components and this data is typically not thought of as being privacy-sensitive. This document aims to challenge that assumption and provide a framework providing technical privacy controls under which remote attestation technology can safely grow to include sensitive claims.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1-2">PII, as defined by the European Union's General Data Protection Regulation <span>[<a href="#GDPR" class="cite xref">GDPR</a>]</span> defines PII as data that can be used, either in isolation or in aggregate with other data, to identify and de-anonymize a human.
-This obviously includes names, user names, email addresses, and the like, which are unlikely to appear in measured boot evidence.
-However, the GDPR also considers machine identifiers that can be used as a proxy for PII either in isolation or in aggregate, and often considers cookies, IP addresses, and the like to be protected as PII.
-This starts to get much closer to the types of data that could be reported by a measured boot system; consider in particular the detailed software manifest of an end-user device such as a mobile phone, and whether the specific combination of apps on the device on which you're reading this document could be used to uniquely identify the device, and by proxy, you.
-Similarly, remote attestation evidence container formats such as the RATS Conceptual Message Wrapper <span>[<a href="#CMW" class="cite xref">CMW</a>]</span> can be used to carry authentication formats such as WebAuthn <span>[<a href="#WebAuthn2" class="cite xref">WebAuthn2</a>]</span> which can directly carry PII such as usernames and other PII-proxies.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
-<p id="section-1.1-3">Device ID (DevID) is defined as any data that can, in isolation or in aggregate, with other data be used to uniquely identify the device. This includes the obvious things such as serial numbers of either the device or of certificates issued to the device, cryptographic public keys, and static addresses.
-DevIDs also include data that act as a device fingerprint such as the manifest of connected peripheral devices, the manifest of installed software, the hash of customized config files, etc. On end-user devices, DevIDs quickly become a proxy for PII and must be protected as such under the GDPR and similar regulation.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
-<p id="section-1.1-4">Vendor Info is defined as any data that can, in isolation or in aggregate, be used to identify the manufacturer and model of the device.
-This category of info is not known to have GDPR implications, but it is the subject of the 2023 IETF IAB Statement on the Risks of Attestation of Software and Hardware on the Open Internet <span>[<a href="#IAB-Statement-2023" class="cite xref">IAB-Statement-2023</a>]</span>.
-The statement notes that the Internet is built on a philosophy that any client which correctly implements the wire protocol can participate, regardless of its manufacturer.
-The statement notes that remote attestation technology provides a mechanism whereby a service provider could restrict services based on the manufacturer of the client device.
-While this may be a reasonable thing to do in a private enterprise environment, it represents an existential threat to the openness of the public Internet.
-For this reason, Vendor Info is considered to be a sensitive category of remote attestation evidence that carries human rights implications.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
-<p id="section-1.1-5">A single remote attestation claim could be in more than one category.
-For example, a detailed hardware or software manifest could be both a fingerprint-style DevID (and therefore PII in the case of an end-user device), and also Vendor Info.<a href="#section-1.1-5" class="pilcrow">¶</a></p>
+<p id="section-1.1-1">In its conception, remote attestation focuses on measured boot where Evidence typically consists of measurements of hardware, firmware, and software components.
+This data is often treated as operational security data rather than privacy-sensitive data.
+The RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> assumes that the purpose of remote attestation is for the Attester to prove its own trustworthiness to a Verifier or Relying Party, but it does not consider that the Verifier or Relying Party could be malicious and coercively using Remote Attestation to extract sensitive data from an Attester.
+This document challenges that assumption and provides a framework under which remote attestation technology can safely grow to include sensitive claims and sensitive conclusions derived from those claims.
+This motivates the need for the Verifier or Relying Party to be authenticated and for the Attester producing Evidence and the honest Verifier producing Attestation Results to minimize the amount of data disclosed.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">This document uses the privacy terminology from <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span> rather than relying on jurisdiction-specific legal terms.
+RFC 6973 defines an Identity as any subset of an individual's attributes, including names, that identifies the individual within a given context.
+It defines an Identifier as a data object uniquely referring to an entity in some context.
+It also defines a Fingerprint as a set of information elements that identifies a device or application instance.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1-3">Remote attestation usually discloses software and hardware attributes of an Attesting Environment rather than attributes of a human individual.
+Examples include firmware versions, software manifests, configuration measurements, attestation public keys, device serial numbers, and hardware capabilities.
+When an Attester is associated with an individual, household, or organization, those attributes can enable identification, correlation, secondary use, or disclosure concerning that associated party.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<p id="section-1.1-4">This document also defines Vendor Info as a sensitive category of remote attestation Evidence.
+The 2023 IAB Statement on the Risks of Attestation of Software and Hardware on the Open Internet <span>[<a href="#IAB-Statement-2023" class="cite xref">IAB-Statement-2023</a>]</span> does not use this term, but discusses the related risk that attestation mechanisms can be used to restrict access to otherwise open services based on client software or hardware properties.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+<p id="section-1.1-5">Overly-verbose Attestation Results can further propagate the privacy risks even when the original Evidence is never disclosed to the Relying Party.
+The privacy problem is therefore multi-faceted: sensitive Evidence needs to be protected from passive eavesdroppers in transit to the Verifier, the Verifier needs to be authenticated and authorized to view sensitive Evidence, and Attestation Results disclosed to Relying Parties needs to minimize the inclusion of sensitive claims.<a href="#section-1.1-5" class="pilcrow">¶</a></p>
+<p id="section-1.1-6">In addition to claims being privacy sensitive, they can also be sensitive in a security sense; being able to view the complete configuration state of a device can greatly aid an attacker in compromising that device for example the manifest of firmware and software versions tells an attacker which known vulnerabilities to try, and the configuration state of the device (such as an increase in the boot counter) could give the attacker confirmation that the attack was successful.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="threat-surfaces">
+<section id="section-1.2">
+        <h3 id="name-threat-surfaces">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-threat-surfaces" class="section-name selfRef">Threat Surfaces</a>
+        </h3>
+<p id="section-1.2-1">This document distinguishes three privacy threat surfaces.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1.2-2.1">
+            <p id="section-1.2-2.1.1"><strong>Disclosure to the Verifier.</strong>  The Verifier appraises Evidence and therefore often needs detailed claims, Endorsements, Reference Values, and appraisal policy.
+A framework can reduce unnecessary disclosure to Verifiers by using claim classification, trust anchor stores for Trusted Verifiers, purpose-specific policies, and encrypted Evidence, but it cannot eliminate the need for the Verifier to receive enough information to perform appraisal.
+In this sense, disclosure to the Verifier is a privacy risk that can be constrained, audited, and made explicit, but not generally removed.<a href="#section-1.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.2-2.2">
+            <p id="section-1.2-2.2.1"><strong>Disclosure to the Relying Party.</strong>  The Relying Party applies an Appraisal Policy for Attestation Results to decide whether to rely on the Attester.
+In many deployments, this decision can be made from a minimized Attestation Result, from selectively disclosed claims, or from a proof of a policy predicate.
+This is the primary privacy focus of this framework.
+Relying Parties generally do not need raw Evidence or detailed Attestation Results unless those details are necessary for their own policy decision and are authorized by the Attester or device owner.<a href="#section-1.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.2-2.3">
+            <p id="section-1.2-2.3.1"><strong>Disclosure to eavesdroppers.</strong>  Evidence, Attestation Results, and related artifacts can be observed on communication interfaces between Attester, Presenter, Relying Party, and Verifier.
+Communication security protection, as provided by TLS, is necessary for these interfaces.
+Object security, such as encrypting Evidence for the Verifier, provides additional protection against incidental logging, misrouting, intermediaries, and Relying Parties that carry Evidence but are not authorized to inspect it.<a href="#section-1.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-1.2-3">This threat separation is important because different controls apply to each case.
+Encrypting Evidence for a Verifier protects against eavesdroppers and against Relying Parties that forward Evidence in the Background-Check Model, but it does not minimize what the Verifier learns.
+TLS protects communication channels, but it does not prevent an authorized recipient from learning or retaining excessive claims.
+Selective Disclosure and Zero-Knowledge Proofs can minimize what a Relying Party learns from an Attestation Result, but they do not replace the Verifier's appraisal of Evidence.<a href="#section-1.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="the-framework">
-<section id="section-1.2">
+<section id="section-1.3">
         <h3 id="name-the-framework">
-<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-the-framework" class="section-name selfRef">The Framework</a>
+<a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-the-framework" class="section-name selfRef">The Framework</a>
         </h3>
-<p id="section-1.2-1">This document provides a remote attestation privacy framework in two parts.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
-<p id="section-1.2-2">First is a conceptual framework for classifying evidence claims as PII, DevID, Vendor Info, or unclassified.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
-<p id="section-1.2-3">Second, is a technical framework whereby an attesting client (RATS Attester or Presenter) maintains one or more lists of Trusted Verifiers, represented by X.509 certificate trust stores, which are authorized to request evidence claims from one or more sensitivity categories.
-This provides an enforcement point for access control, and leverages the commonly-understood implications of adding a root CA to your device.
-Moreover, in addition to controlling their list of Trusted Verifiers, clients might also wish to protect against logging and monitoring of these claims in transit to the verifier, which is achieved by requiring the Verifier to provide an encryption certificate which is used by the Attester or Presenter to wrap the entire attestation payload containing sensitive claims in a JWE or CWE encrypted envelope. This confidentiality mechanism provides additional benefit to Relying Parties which need to carry Evidence to the Verifier but actually do not want to be in a position of handling GDPR-protected data.<a href="#section-1.2-3" class="pilcrow">¶</a></p>
+<p id="section-1.3-1">This document provides a remote attestation privacy framework in four parts.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
+<p id="section-1.3-2">First is a conceptual framework for classifying Evidence claims and Attestation Result claims as identity-related information, Attester Identifiers, Fingerprints, Vendor Info, or unclassified.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
+<p id="section-1.3-3">Second is a threat framework that separates disclosure to Verifiers, disclosure to Relying Parties, and disclosure to eavesdroppers.<a href="#section-1.3-3" class="pilcrow">¶</a></p>
+<p id="section-1.3-4">Third is a technical framework whereby an attesting client (RATS Attester or Presenter) maintains one or more trust anchor stores for Trusted Verifiers and encrypts sensitive Evidence for authorized Verifiers.<a href="#section-1.3-4" class="pilcrow">¶</a></p>
+<p id="section-1.3-5">Fourth is a technical framework for minimizing Attestation Results before they are disclosed to Relying Parties.
+This includes conventional data minimization, Selective Disclosure, and Zero-Knowledge Proofs.<a href="#section-1.3-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rfc-6973-identity-roles-in-rats">
+<section id="section-1.4">
+        <h3 id="name-rfc-6973-identity-roles-in-">
+<a href="#section-1.4" class="section-number selfRef">1.4. </a><a href="#name-rfc-6973-identity-roles-in-" class="section-name selfRef">RFC 6973 Identity Roles in RATS</a>
+        </h3>
+<p id="section-1.4-1">RFC 6973 defines a Relying Party as an entity that relies on assertions of identities from Identity Providers in order to provide services.
+The RATS Relying Party role is similar in that it relies on assertions produced by another party, namely Attestation Results produced by a RATS Verifier.<a href="#section-1.4-1" class="pilcrow">¶</a></p>
+<p id="section-1.4-2">The RATS Verifier can act as an Identity Provider vouching for the identity of the Attester in the limited sense that it can include identifier claims in Attestation Results, but RATS Verifier goes beyond the scope of <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span> establishing, maintaining, securing, and vouching for claims about the entire posture of Attester beyond merely its identity.
+Therefore,, this analogy is not intended to be read too broadly.
+A RATS Verifier typically vouches for attributes of a device, workload, execution environment, or composite Attester, not for the identity of a human individual.
+The Attestation Result might contain a device Identifier, a pseudonymous Attester Identifier, a set of attributes, a policy decision, or a proof about such attributes.
+Only in deployments where the Attester is bound to an individual, or where Evidence carries user authentication material, does the Verifier's output become an assertion about a human identity.<a href="#section-1.4-2" class="pilcrow">¶</a></p>
+<p id="section-1.4-3">This distinction is important for privacy analysis.
+RATS can create identity-management-like flows even when the subject of the assertion is not a person.
+The privacy risks arise because device and workload attributes can still identify, fingerprint, or correlate the Attester, and because the Attester can be associated with an individual, organization, or role.<a href="#section-1.4-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rats-topologies-and-privacy">
+<section id="section-1.5">
+        <h3 id="name-rats-topologies-and-privacy">
+<a href="#section-1.5" class="section-number selfRef">1.5. </a><a href="#name-rats-topologies-and-privacy" class="section-name selfRef">RATS Topologies and Privacy</a>
+        </h3>
+<p id="section-1.5-1">The RATS architecture defines the Passport Model and the Background-Check Model <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>.
+These topologies have different privacy properties and therefore require separate analysis.<a href="#section-1.5-1" class="pilcrow">¶</a></p>
+<p id="section-1.5-2">In the <strong>Passport Model</strong>, the Attester obtains an Attestation Result from a Verifier and presents it to a Relying Party.
+The Relying Party does not need to carry raw Evidence to the Verifier.
+This topology is generally preferable when the privacy goal is to keep raw Evidence away from Relying Parties.
+If the Attester-to-Verifier and Attester-to-Relying-Party channels are protected with TLS or equivalent channel security, encrypting Evidence as an object provides less incremental protection against network eavesdroppers than it does in the Background-Check Model.
+However, object encryption can still be useful for protecting Evidence from intermediaries, logging systems, queueing infrastructure, or Presenters that are not authorized to inspect the Evidence, which is especially relevant in cloud environments where TLS is terminated at the network edge.
+In the Passport Model, the main privacy challenge usually moves from Evidence confidentiality to Attestation Result minimization.<a href="#section-1.5-2" class="pilcrow">¶</a></p>
+<p id="section-1.5-3">In the <strong>Background-Check Model</strong>, the Relying Party obtains Evidence from the Attester and sends it to the Verifier.
+This topology creates a stronger privacy risk because the Relying Party is on the Evidence path.
+If the Evidence is only protected by TLS on each hop, the Relying Party can observe, log, retain, or correlate the Evidence.
+Encrypting the Evidence for the Verifier changes this property: the Relying Party can carry the Evidence to the Verifier without learning its sensitive contents, or being legally responsible for the correct handling of this content.
+Therefore, encrypted Evidence provides a direct privacy benefit in the Background-Check Model.
+Nevertheless, the Background-Check Model still requires careful minimization of the Attestation Result returned to the Relying Party.
+If the result reveals the same sensitive details that were hidden in the encrypted Evidence, the privacy gain is lost.<a href="#section-1.5-3" class="pilcrow">¶</a></p>
+<p id="section-1.5-4">Combinations of the two models inherit the risks of each path.
+Implementations need to analyze which roles can observe Evidence, which roles can observe Attestation Results, and which parties can correlate presentations over time.<a href="#section-1.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1260,63 +1363,67 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
       <h2 id="name-classification-of-claims">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-classification-of-claims" class="section-name selfRef">Classification of Claims</a>
       </h2>
-<p id="section-3-1">For the purposes of this document, an attestation client is either an Attesting Environment directly, or a Presenter acting as a proxy between the Attester and the Verifier.
-A conforming client is responsible for classifying every Evidence claim that it is capable of producing according to the following categories.<a href="#section-3-1" class="pilcrow">¶</a></p>
-<div id="pii">
+<p id="section-3-1">For the purposes of this document, an attestation client is either an Attester directly, or a Presenter acting as a proxy between the Attester and the Verifier.
+A conforming client is responsible for classifying every Evidence claim that it is capable of producing according to the following categories.
+Verifiers producing Attestation Results <span class="bcp14">SHOULD</span> also be aware of the classification of claims in a given Evidence format, and have appropriate policy for transforming sensitive claims into Attestation Results.
+For example, if a firmware version claim would be Vendor Info in Evidence, then an Attestation Result claim that reveals the same firmware version is also Vendor Info.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<div id="identity-related-information">
 <section id="section-3.1">
-        <h3 id="name-pii">
-<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-pii" class="section-name selfRef">PII</a>
+        <h3 id="name-identity-related-informatio">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-identity-related-informatio" class="section-name selfRef">Identity-Related Information</a>
         </h3>
-<p id="section-3.1-1">The definition of Personally Identifiably Information (PII) used here is intended to align precisely with the definition in GDPR or other relevant user privacy regulations. Implementers are free to identify PII as appropriate to their jurisdiction.
-This document provides the following generalized definition:<a href="#section-3.1-1" class="pilcrow">¶</a></p>
-<ul class="normal ulEmpty">
-<li class="normal ulEmpty" id="section-3.1-2.1">
-            <p id="section-3.1-2.1.1">PII is any data that can be used, either in isolation or in aggregate with other data, to identify and de-anonymize a human.<a href="#section-3.1-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
+<p id="section-3.1-1">Identity-related information is any Evidence or Attestation Result claim that contains or can reveal an Identity, Identifier, or Attribute of an individual as those terms are used in <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>.
+Examples include account names, user names, email addresses, biometric authentication attributes, or identity claims carried by embedded authentication formats.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">Many RATS deployments will not disclose human identities directly.
+However, a device, workload, or execution environment can be closely associated with an individual or a small group.
+In such deployments, Attester Identifiers and Fingerprints can become identity-related information because they allow a Relying Party or other observer to link protocol interactions to the associated individual or group.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="devid">
+<div id="attester-identifiers">
 <section id="section-3.2">
-        <h3 id="name-devid">
-<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-devid" class="section-name selfRef">DevID</a>
+        <h3 id="name-attester-identifiers">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-attester-identifiers" class="section-name selfRef">Attester Identifiers</a>
         </h3>
-<p id="section-3.2-1">A Device Identifier is any data that can be used to uniquely identify a device.
-DevIDs typically fall into one of two categories:<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.2-2.1">
-            <p id="section-3.2-2.1.1"><strong>Stable Identifiers</strong> such as serial numbers or unique addresses. Sometimes DevIDs are hiding in places that even the implementers might not be aware of, such as DNs, serial numbers, or public keys of certificates issued to the hardware at manufacture-time.<a href="#section-3.2-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-3.2-2.2">
-            <p id="section-3.2-2.2.1"><strong>Fingerprints</strong> is any collection of data that, while not necessarily unique to the device, often ends up being so in practice.
-This includes hardware manifests such as the model numbers of all connected peripheral devices, or manifests of all installed user software.
-Care should also be taken when returning a hash of firmware, software, or filesystem contents, especially where this is user-customizable, as this can quickly become a unique fingerprint as well.<a href="#section-3.2-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-3.2-3">In the case of end-user hardware such as laptops and mobile phones, DevIDs can often be used as a proxy for PII and are required to be handled as PII under the GDPR.
-In the case of back-end datacenter and networking equipment, or IoT devices not directly related to a single human, DevIDs can be considered to be a distinct category from PII, and while not legally protected in the same way, is still considered sensitive as it can be used to monitor the movement of a physical or logical device across a network.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">An Attester Identifier is any data object that uniquely refers to a specific Attester, device, workload, or execution environment in some context.
+This category applies the RFC 6973 concept of an Identifier to RATS protocol entities and subjects.
+Attester Identifiers include the obvious things such as serial numbers of either the device or of certificates issued to the device, cryptographic public keys, persistent pseudonyms, static addresses, and stable key identifiers.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">Sometimes Attester Identifiers are hiding in places that even the implementers might not be aware of, such as DNs, certificate serial numbers, public keys of certificates issued to the hardware at manufacture-time, or stable values in Endorsements. Implementers need to be especially aware of multiple claims being used in aggregate to form a stable fingerprint that can be used as a stand-in for an identifier, as described in the next section.
+Attester Identifiers are privacy-sensitive because they enable correlation across protocol interactions, Relying Parties, or administrative domains.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="fingerprints">
+<section id="section-3.3">
+        <h3 id="name-fingerprints">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-fingerprints" class="section-name selfRef">Fingerprints</a>
+        </h3>
+<p id="section-3.3-1">A Fingerprint is a set of information elements that identifies a device or application instance, as described in <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>.
+In RATS, this includes hardware manifests such as the model numbers of all connected peripheral devices, manifests of installed software, detailed configuration measurements, or combinations of appraisal outcomes that are sufficiently distinctive.
+Implementations <span class="bcp14">SHOULD</span> also consider hashes of firmware, software, or filesystem contents, especially where this is user-customizable, because these values can quickly become unique Fingerprints.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">Fingerprints differ from explicit Attester Identifiers because no single claim is necessarily unique.
+The combination of claims can nevertheless identify the Attester with high probability.
+This makes Fingerprints especially easy to overlook when designing Evidence and Attestation Result formats.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="vendor-info">
-<section id="section-3.3">
+<section id="section-3.4">
         <h3 id="name-vendor-info">
-<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-vendor-info" class="section-name selfRef">Vendor Info</a>
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-vendor-info" class="section-name selfRef">Vendor Info</a>
         </h3>
-<p id="section-3.3-1">Vendor Info is any Evidence claim that can be used, in isolation or in aggregate, to identify the model and manufacturer of a device.
-Obvious examples include version information about hardware, firmware, and software, or manufacture certificates.
-But implementers <span class="bcp14">SHOULD</span> also be careful to consider fingerprints that are unique to a given device model or manufacturer, which could include hashes of hardware, firmware, or software, or could even include idiosyncracies in how the device handles certain requests or error conditions.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3-2">As noted in the introduction, the main privacy concern here relates to enabling proprietary vendor lock-in, forced obsolescence, or any other circumstance in which a device that is compliant to the established wire protocols is blocked from full participation in the service.
-Such behavior is completely reasonable in a closed enterprise network. For example, a corporation, datacenter, or network provider is well within their rights to know exactly what is on their network, but on the open Internet this quickly develops into a human rights problem.
-As such, it is in the best interest of end users that devices not disclose Vendor Info unless the device owner has explicitly consented to onboard the device into a network that requires this visibility.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-1">Vendor Info is any Evidence claim that can be used, in isolation or in aggregate, to identify the model and manufacturer of a device.
+Obvious examples include version information about hardware, firmware, and software, or manufacturer-issued certificates.
+Implementers <span class="bcp14">SHOULD</span> also consider fingerprints that are unique to a given device model or manufacturer, which could include hashes of firmware or software.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">The main privacy concern is that Vendor Info can enable policy decisions based on implementation provenance rather than protocol compliance, including proprietary vendor lock-in, forced obsolescence, or other exclusion of otherwise compliant and interoperable implementations.
+Such policies can be appropriate within an explicit administrative trust boundary, such as an enterprise network, datacenter, or managed service environment.
+In open Internet deployments, devices <span class="bcp14">SHOULD NOT</span> disclose Vendor Info unless the device owner has explicitly consented to onboard the device into a service or network that requires this visibility.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="unclassified">
-<section id="section-3.4">
+<section id="section-3.5">
         <h3 id="name-unclassified">
-<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-unclassified" class="section-name selfRef">Unclassified</a>
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-unclassified" class="section-name selfRef">Unclassified</a>
         </h3>
-<p id="section-3.4-1">This document defines an unclassified claim as any claim that does not meet the definition of any of the categories above, and thus <span class="bcp14">MAY</span> be freely released from the device without any access control or confidentiality protection.
-This document does not preclude the development of further categories of sensitive claims.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.5-1">This document defines an unclassified claim as any claim that does not meet the definition of any of the categories above, and thus <span class="bcp14">MAY</span> be freely released from the device without any access control or confidentiality protection.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
+<p id="section-3.5-2">This document does not preclude the development of further categories of sensitive claims.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1326,16 +1433,19 @@ This document does not preclude the development of further categories of sensiti
       <h2 id="name-technical-framework">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-technical-framework" class="section-name selfRef">Technical Framework</a>
       </h2>
-<p id="section-4-1">The technical framework presented here requires conformant implementations to do two things.
-First, Clients <span class="bcp14">MUST</span> maintain lists of Trusted Verifiers and the categories of sensitive claims that they are authorized to request.
-Second, Verifiers requesting sensitive claims are required to provide an encryption credential compatible with JWE or CWE in order for evidence to be encrypted for them.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">The technical framework presented here requires conformant implementations to apply privacy controls at two different information disclosure points.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">First, Attesters and Presenters control release of Evidence to Verifiers.
+They maintain lists of Trusted Verifiers (either directly, or via chaining to a store of trusted roots) and the categories of sensitive claims that those Verifiers are authorized to request.
+Verifiers requesting sensitive claims are required to provide an encryption credential compatible with the object security mechanism used by the deployment, such as COSE or JOSE HPKE, so that Evidence can be encrypted for them.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-3">Second, Verifiers control release of Attestation Results to Relying Parties.
+They minimize the content of Attestation Results and <span class="bcp14">MAY</span> use Attestation Result formats based on Selective Disclosure or Zero-Knowledge Proof technologies when the Relying Party's policy can be satisfied without revealing detailed claims.<a href="#section-4-3" class="pilcrow">¶</a></p>
 <div id="trusted-verifiers">
 <section id="section-4.1">
         <h3 id="name-trusted-verifiers">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-trusted-verifiers" class="section-name selfRef">Trusted Verifiers</a>
         </h3>
-<p id="section-4.1-1">Conformant Clients, which could be either an Attesting Environment directly, or a Presenter acting as a proxy for the Attester, <span class="bcp14">MUST</span> have a mechanism to maintain trust stores of X.509 certificates representing Trusted Verifiers. The trusted certificates could be root CAs, self-signed certificates, end-entity certificates, or bare trust anchor public keys as per [?RFC5280] and [?RFC5914], or a JWK key as per [?RFC7517]. The details of maintaining a trust store and verifying a certificate or key against the trust store are left out of this document.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">Conformant Clients <span class="bcp14">SHOULD</span> have a mechanism to identify which Trusted Verifiers are authorized to request which categories of sensitive claims, though clients <span class="bcp14">MAY</span> opt for a simpler all-or-nothing approach where a Trusted Verifier can view all categories.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">Conformant Clients, which could be either an Attester directly, or a Presenter acting as a proxy for the Attester, <span class="bcp14">MUST</span> have a mechanism to maintain trust anchor stores representing Trusted Verifiers. The trust anchors could be self-signed certificates, public keys such as those described in <span>[<a href="#RFC7250" class="cite xref">RFC7250</a>]</span>, <span>[<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>, and <span>[<a href="#RFC5914" class="cite xref">RFC5914</a>]</span>, or JWK keys as per <span>[<a href="#RFC7517" class="cite xref">RFC7517</a>]</span>. The details of maintaining a trust anchor store and performing path validation against the trust anchor store are out of scope of this document.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">Conformant Clients <span class="bcp14">SHOULD</span> have a mechanism to restrict released information based on the authorization level of the Verifier. A simple all-or-nothing approach would be refuse to return any Evidence except to authorized Verifiers who can access the entire content. Or, an Attester might have a "public" version of the Evidence with only minimal content. Or, an Attester might have a complex mechanism to authorize a given Verifier for a given category of claims or even for specific claims.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="evidence-encryption">
@@ -1343,11 +1453,118 @@ Second, Verifiers requesting sensitive claims are required to provide an encrypt
         <h3 id="name-evidence-encryption">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-evidence-encryption" class="section-name selfRef">Evidence Encryption</a>
         </h3>
-<p id="section-4.2-1">Conformant Clients <span class="bcp14">MUST NOT</span> release attestation evidence containing sensitive claims in plaintext.
-Instead, Verifies <span class="bcp14">MUST</span> provide an encryption credential chaining to a trust anchor in the relevant trust store, that can be used to encrypt the entire attestation payload.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">Conformant Clients <span class="bcp14">MUST NOT</span> release Evidence containing sensitive claims in plaintext.
+Instead, Verifiers <span class="bcp14">MUST</span> provide an encryption credential chaining to a trust anchor in the relevant trust anchor store that can be used to encrypt the attestation payload.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2-2">Where the Verifier's encryption credential is an X.509 certificate, it <span class="bcp14">MUST</span> contain an encryption-type keyUsage of keyEncipherment, dataEncipherment, or keyAgreement and <span class="bcp14">MUST</span> contain the Extended Key Usage <code>id-kp-tbd-evidence-encryption</code>.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.2-3">The encryption of the attestation payload is straightforward: if the attestation payload contains at least one claim of a sensitive category, then the entire payload <span class="bcp14">MUST</span> be wrapped inside a JWE [!RFC7516] or CWE [!RFC9052]. Where the attestation payload is a CMW <span>[<a href="#CMW" class="cite xref">CMW</a>]</span>, the choice of JWE or CWE encryption envelope <span class="bcp14">SHOULD</span> match the underlying type in order to reduce parser burden. The encrypted payload <span class="bcp14">MAY</span> be placed back into a container format such as CMW, but implementers need to be careful that the container metadata does not leak the sensitive information that we are trying to protect!<a href="#section-4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.2-4">EDNOTE: does CMW not contain a mechanism for encrypted payloads? Why not?<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-3">If the attestation payload contains at least one claim of a sensitive category, then the sensitive payload <span class="bcp14">MUST</span> be confidentiality protected for the Verifier.
+Evidence can be represented in many different formats, including proprietary formats.
+For standardized Entity Attestation Token (EAT) Evidence <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span>, the following encoding-specific guidance applies.
+For CBOR/COSE-encoded Evidence, deployments <span class="bcp14">SHOULD</span> use COSE encryption structures with COSE HPKE <span>[<a href="#COSE-HPKE" class="cite xref">COSE-HPKE</a>]</span>.
+For JSON/JOSE-encoded Evidence, deployments <span class="bcp14">SHOULD</span> use JOSE encryption structures with JOSE HPKE <span>[<a href="#JOSE-HPKE" class="cite xref">JOSE-HPKE</a>]</span>.
+When the Conceptual Message Wrapper (CMW) <span>[<a href="#CMW" class="cite xref">CMW</a>]</span> is used, the choice of encryption envelope <span class="bcp14">SHOULD</span> match the underlying Evidence encoding in order to reduce parser burden.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.2-4">This specification does not preclude the development of additional or proprietary Evidence formats which are free to specify their own object encryption mechanism, provided that it is compliant with the privacy objectives laid out in this document.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-5">Object encryption does not replace channel security.
+Attester-to-Verifier, Attester-to-Relying-Party, Relying-Party-to-Verifier, and Verifier-to-Relying-Party interfaces <span class="bcp14">SHOULD</span> use TLS or equivalent channel protection.
+Object encryption provides protection that channel security alone does not provide when Evidence traverses an entity that is allowed to forward but not inspect it, or when messages are logged, queued, retried, or processed by intermediaries.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.2-6">Evidence encryption <span class="bcp14">MUST</span> be bound to the intended Verifier and to the protocol context.
+Deployments <span class="bcp14">SHOULD</span> use protected headers, additional authenticated data, or equivalent mechanisms to bind the ciphertext to the recipient, Evidence type, nonce or freshness value, and any Relying Party challenge that the Verifier is expected to appraise.
+Unprotected metadata <span class="bcp14">SHOULD</span> be minimized and <span class="bcp14">MUST NOT</span> contain sensitive claims.
+For CBOR Web Tokens (CWTs), RFC 9597 <span>[<a href="#RFC9597" class="cite xref">RFC9597</a>]</span> defines a mechanism for carrying CWT Claims in COSE headers.
+This mechanism can be useful in the Background-Check Model when a Relying Party needs to relay encrypted Evidence to the correct Verifier and the type information available in the CMW is not sufficient for routing.
+Any CWT Claims placed in COSE headers for this purpose <span class="bcp14">MUST</span> be limited to non-sensitive routing information.
+If such claims are carried in unprotected COSE headers, recipients <span class="bcp14">MUST</span> treat them as untrusted until the Verifier has completed cryptographic validation.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="attestation-result-minimization">
+<section id="section-4.3">
+        <h3 id="name-attestation-result-minimiza">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-attestation-result-minimiza" class="section-name selfRef">Attestation Result Minimization</a>
+        </h3>
+<p id="section-4.3-1">Verifiers <span class="bcp14">MUST</span> treat Attestation Results as potentially sensitive.
+An Attestation Result can reveal sensitive claims directly, or it can reveal sensitive information indirectly by exposing detailed appraisal outcomes.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-2">A Verifier producing an Attestation Result for a Relying Party <span class="bcp14">SHOULD</span> disclose the least information needed for the Relying Party's Appraisal Policy for Attestation Results.
+Where possible, Verifiers <span class="bcp14">SHOULD</span> disclose a coarse-grained status, policy identifier, assurance level, or authorization decision instead of raw Evidence-derived values.
+For example, a Relying Party that only needs to know whether the Attester satisfies an enterprise baseline <span class="bcp14">SHOULD</span> receive a result such as "baseline satisfied" and relevant freshness information, rather than a complete software bill of materials or a list of component versions.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">Attestation Results intended for different Relying Parties <span class="bcp14">SHOULD</span> be audience-restricted and purpose-specific.
+A result created for one Relying Party <span class="bcp14">MUST NOT</span> be usable as a bearer artifact at a different Relying Party unless the privacy and security policy explicitly permits that use.
+Attestation Results <span class="bcp14">SHOULD</span> avoid stable identifiers unless the Relying Party is authorized to identify or correlate the Attester.
+When an identifier is needed, deployments <span class="bcp14">SHOULD</span> prefer pairwise, audience-specific, or short-lived identifiers over globally stable identifiers.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">The Verifier <span class="bcp14">SHOULD</span> maintain policy describing which Relying Parties are authorized to receive which categories of Attestation Result claims.
+The policy <span class="bcp14">SHOULD</span> be at least as strict as the policy used by Attesters and Presenters when releasing sensitive Evidence to Verifiers.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="selective-disclosure-in-attestation-results">
+<section id="section-4.4">
+        <h3 id="name-selective-disclosure-in-att">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-selective-disclosure-in-att" class="section-name selfRef">Selective Disclosure in Attestation Results</a>
+        </h3>
+<p id="section-4.4-1">Selective Disclosure is useful when an Attestation Result contains multiple claims, but a Relying Party is authorized to learn only a subset of them and the Verifier does not want to, or due to the network protocol is not capable of, producing per-Relying Party Attestation Results.
+In this model, the Verifier acts as the issuer of a privacy-preserving Attestation Result, the Attester or Presenter acts as the holder that chooses which disclosable claims to present, and the Relying Party acts as the verifier of that selectively disclosed result.
+This role mapping is separate from the RATS role named Verifier.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">For CBOR and COSE deployments, Attestation Results that are represented as CWTs <span class="bcp14">SHOULD</span> consider Selective Disclosure CWTs <span>[<a href="#SD-CWT" class="cite xref">SD-CWT</a>]</span>.
+SD-CWT defines a data minimization technique for CWTs aligned with COSE and CWT, including a holder presentation flow and COSE header parameters for disclosed claims.
+An SD-CWT-based Attestation Result can allow a holder to disclose only claims needed by a given Relying Party, such as a policy identifier, freshness value, or coarse-grained assurance level, while withholding other claims.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4-3">For JSON and JOSE deployments, Attestation Results that are represented as JWTs or verifiable credential-like tokens <span class="bcp14">SHOULD</span> consider SD-JWT <span>[<a href="#SD-JWT" class="cite xref">SD-JWT</a>]</span>.
+An SD-JWT-based Attestation Result can support existing JOSE-based Relying Party ecosystems while enabling disclosure of only selected claims.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+<p id="section-4.4-4">Selective Disclosure is not sufficient by itself to prevent all correlation.
+Undisclosed claims can still be inferred from disclosed claim combinations, credential type identifiers, issuer identifiers, timestamps, key-binding material, or unique metadata.
+Deployments using Selective Disclosure for Attestation Results <span class="bcp14">SHOULD</span> minimize metadata, use audience restriction, support nonce-based freshness, and consider decoy digests or batch issuance where supported by the selected format.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="zero-knowledge-proofs-in-attestation-results">
+<section id="section-4.5">
+        <h3 id="name-zero-knowledge-proofs-in-at">
+<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-zero-knowledge-proofs-in-at" class="section-name selfRef">Zero-Knowledge Proofs in Attestation Results</a>
+        </h3>
+<p id="section-4.5-1">Zero-Knowledge Proofs are useful when a Relying Party does not need a claim value, but only needs assurance that a predicate over one or more claims is true.
+Examples include proving that a firmware version is at least a required version without revealing the exact version, proving that a measured component is a member of an approved set without revealing which member, or proving that an Attester has a certified hardware capability without revealing the manufacturer or model.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
+<p id="section-4.5-2">JOSE work on JSON Web Proof (JWP) <span>[<a href="#JWP" class="cite xref">JWP</a>]</span>, JSON Proof Token (JPT) and CBOR Proof Token (CPT) <span>[<a href="#JPT" class="cite xref">JPT</a>]</span>, and JSON Proof Algorithms (JPA) <span>[<a href="#JPA" class="cite xref">JPA</a>]</span> is applicable to privacy-preserving Attestation Results.
+JWP defines a proof-oriented container with a presentation form for selective disclosure and proof computation.
+JPT and CPT define compact claim token formats with selective disclosure, and support unlinkability and reusability when used with ZKPs.
+JSON Proof Algorithms define algorithm identifiers for use with JWP, JWK, and COSE.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
+<p id="section-4.5-3">An Attestation Result profile using ZKPs <span class="bcp14">SHOULD</span> specify:<a href="#section-4.5-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.5-4.1">
+            <p id="section-4.5-4.1.1">the Attestation Result claims or predicates that can be proven without disclosure;<a href="#section-4.5-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.5-4.2">
+            <p id="section-4.5-4.2.1">the public inputs available to the Relying Party;<a href="#section-4.5-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.5-4.3">
+            <p id="section-4.5-4.3.1">the trust anchors and issuer keys used to validate the proof;<a href="#section-4.5-4.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.5-4.4">
+            <p id="section-4.5-4.4.1">the freshness, audience, and replay-protection mechanisms;<a href="#section-4.5-4.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.5-4.5">
+            <p id="section-4.5-4.5.1">the mapping between RATS Appraisal Policies for Attestation Results and proof predicates; and<a href="#section-4.5-4.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.5-4.6">
+            <p id="section-4.5-4.6.1">any residual metadata that remains visible outside the proof.<a href="#section-4.5-4.6.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-4.5-5">ZKPs provide the strongest privacy benefit when the Relying Party can make its decision from predicates rather than values.
+They also introduce implementation complexity and can raise performance questions.
+Deployments <span class="bcp14">SHOULD</span> use ZKPs for high-sensitivity claims and <span class="bcp14">MAY</span> use Selective Disclosure as a simpler mechanism where predicate proofs are not required.<a href="#section-4.5-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="relationship-to-privacy-pass">
+<section id="section-4.6">
+        <h3 id="name-relationship-to-privacy-pas">
+<a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-relationship-to-privacy-pas" class="section-name selfRef">Relationship to Privacy Pass</a>
+        </h3>
+<p id="section-4.6-1">Privacy Pass <span>[<a href="#RFC9576" class="cite xref">RFC9576</a>]</span> is an architecture for privacy-preserving authorization in which a Client obtains tokens through an issuance protocol and later redeems those tokens to an Origin.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
+<p id="section-4.6-2">The Origin can authorize the Client based on a valid token without receiving unique per-Client information through the redemption protocol and without linking redemption to the issuance interaction.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+<p id="section-4.6-3">The Privacy Pass HTTP authentication scheme <span>[<a href="#RFC9577" class="cite xref">RFC9577</a>]</span> defines the challenge and redemption mechanism, and the Privacy Pass issuance protocols <span>[<a href="#RFC9578" class="cite xref">RFC9578</a>]</span> define token issuance variants based on VOPRF <span>[<a href="#RFC9497" class="cite xref">RFC9497</a>]</span> and Blind RSA <span>[<a href="#RFC9474" class="cite xref">RFC9474</a>]</span> mechanisms.<a href="#section-4.6-3" class="pilcrow">¶</a></p>
+<p id="section-4.6-4">Privacy Pass is relevant to this framework because it demonstrates a deployment pattern in which detailed attestation information is used before issuance, while the party making the authorization decision receives only a privacy-preserving token.
+In RATS terms, this is similar to using a minimized Attestation Result or a proof of a policy predicate instead of disclosing Evidence or detailed appraisal results to the Relying Party.<a href="#section-4.6-4" class="pilcrow">¶</a></p>
+<p id="section-4.6-5">RFC 9576 maps Privacy Pass Clients to the RATS Attester role and Privacy Pass Attesters to the RATS Verifier role; the Privacy Pass Origin is analogous to a Relying Party that consumes the resulting token for authorization.<a href="#section-4.6-5" class="pilcrow">¶</a></p>
+<p id="section-4.6-6">This document does not require Privacy Pass, and a Privacy Pass token is not a general-purpose Attestation Result unless a profile defines the corresponding semantics, issuer trust model, freshness, audience restriction, and claim or predicate meaning.
+Existing Privacy Pass tokens are primarily authorization tokens proving that issuance occurred under an accepted issuance policy, whereas RATS Attestation Results can carry richer appraised state, policy identifiers, assurance levels, or proofs over specific claims.
+Nevertheless, profiles of this framework can use Privacy Pass as a design reference, or potentially as a concrete mechanism, when the Relying Party only needs to know that an Attester satisfied an issuer policy and does not need the underlying Evidence or claim values.<a href="#section-4.6-6" class="pilcrow">¶</a></p>
+<p id="section-4.6-7">The privacy properties depend on the deployment model.
+As in Privacy Pass, separation between the party that observes detailed attestation information and the party that redeems the token can improve unlinkability, while collusion, small anonymity sets, issuer selection, token metadata, timing, network identifiers, or overly specific challenges can weaken it.
+Profiles using Privacy Pass-style tokens therefore still need the minimization, audience restriction, freshness, replay protection, and metadata guidance described in this document.<a href="#section-4.6-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1357,60 +1574,173 @@ Instead, Verifies <span class="bcp14">MUST</span> provide an encryption credenti
       <h2 id="name-security-considerations">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-5-1">TODO Security -- yeah, I'm sure we can think of some.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">This document relies on the security of the underlying RATS architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>, Evidence formats, Attestation Result formats, object security mechanisms, and transport protocols.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">Encrypting Evidence for the Verifier protects confidentiality but does not by itself prove that the Verifier is authorized to receive the requested claims.
+Attesters and Presenters <span class="bcp14">MUST</span> authenticate the Verifier's encryption credential and check it against the applicable trust anchor store and claim-category authorization policy before releasing sensitive Evidence.
+Furthermore, this provides only implicit authentication of the Verifier under the assumption that only a Verifier in possession of the corresponding private key will be able to decrypt the Evidence instead of an explicit authentication step prior to transmitting the Evidence. For most deployments, this difference will be inconsequential.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">Evidence encryption needs integrity and context binding.
+If a ciphertext can be replayed, redirected to a different Verifier, or detached from the Relying Party challenge that caused its creation, then an attacker might cause stale or unintended Evidence to be appraised.
+Deployments <span class="bcp14">MUST</span> provide freshness and <span class="bcp14">SHOULD</span> bind ciphertexts to protocol context using protected headers, AAD, or equivalent mechanisms.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">Relying Parties might attempt to request more detail than needed, coerce holders into revealing more selectively disclosable claims, or correlate Attesters using stable metadata.
+Verifier and holder policies <span class="bcp14">SHOULD</span> reject excessive disclosure requests.
+Implementations <span class="bcp14">SHOULD</span> provide a way for the Attester, device owner, or administrator to understand and control which Relying Parties receive sensitive Attestation Result claims.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-5">Selective Disclosure and ZKP-based Attestation Results require careful algorithm agility and validation rules.
+Relying Parties <span class="bcp14">MUST</span> validate issuer signatures, proof algorithms, key binding, audience, nonce or freshness values, and claim semantics.
+Failure to validate any of these can turn a privacy-preserving presentation into a replayable bearer token or an ambiguous proof.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<p id="section-5-6">Object encryption and TLS do not prevent an authorized recipient from retaining data after decryption.
+Deployments handling sensitive Evidence or Attestation Results <span class="bcp14">SHOULD</span> define retention, logging, and audit requirements for Verifiers and Relying Parties.
+Where the content of the claims could be subject to legal data retention or data handling regulations, decryption and processing of the Evidence <span class="bcp14">SHOULD</span> be done within a contained Verifier module.<a href="#section-5-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy-considerations">
+<section id="section-6">
+      <h2 id="name-privacy-considerations">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-6-1">The main privacy principle in this document is categorization of claims according to sensitivity level, protection of Evidence against passive eavesdroppers, and recipient-specific data minimization.
+Each party <span class="bcp14">SHOULD</span> receive only the Evidence, Attestation Result claims, or proof outputs needed for its role.
+Deployments need to evaluate each protocol role separately because a privacy control at one release point can be undone by excessive disclosure at a later release point.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">The Background-Check Model has greater Evidence-disclosure risk than the Passport Model because the Relying Party is on the Evidence path.
+Encrypting Evidence for the Verifier, and proper authentication of the Verifier's encryption key against a trust store, is therefore especially important in the Background-Check Model.
+However, encrypted Evidence does not help if the Attestation Result later reveals the same details to the Relying Party.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">Attestation Results can create linkability even when they do not contain obvious identifiers.
+Combinations of claim values, credential type, issuer, issuance time, validity window, policy identifiers, and proof metadata can become a fingerprint.
+In the case where the Evidence is used to issue a credential such as an X.509 certificate <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>, that certificate acts as an Attestation Result, and the credential itself becomes a fingerprint that can be used to link any subsequent use of the credential back to the Attester.
+Profiles of this framework <span class="bcp14">SHOULD</span> consider pairwise identifiers, short validity periods, unlinkable presentations, selective disclosure, and ZKP-based predicates where appropriate.
+Pairwise identifiers reduce correlation by using different identifiers for different Relying Parties or audiences instead of a globally stable Attester identifier.
+Short validity periods, nonces, and audience restrictions reduce the value of an Attestation Result as a replayable or long-lived correlation handle.
+Unlinkable presentations, where supported by the selected token or proof format, reduce the ability of Relying Parties to determine that two presentations came from the same Attester unless that linkage is intentionally disclosed.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-4">Selective Disclosure and ZKP-based predicates can reduce the amount of claim information disclosed to a Relying Party, but they do not by themselves remove all linkability.
+Deployments still need to minimize stable metadata, issuer identifiers, key-binding material, credential type identifiers, timestamps, and proof parameters that remain visible outside the selectively disclosed claims or proof.<a href="#section-6-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
-<section id="section-6">
+<section id="section-7">
       <h2 id="name-iana-considerations">
-<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
-<p id="section-6-1">This document has no IANA actions, unless we want to register the EKU OID <code>id-kp-tbd-evidence-encryption</code> here instead of needing a sister LAMPS doc.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-7-1">TBD: The EKU OID <code>id-kp-tbd-evidence-encryption</code> needs to be registered here<a href="#section-7-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-7">
+<section id="section-8">
       <h2 id="name-references">
-<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-7.1">
+<section id="section-8.1">
         <h3 id="name-normative-references">
-<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
+<dt id="COSE-HPKE">[COSE-HPKE]</dt>
+        <dd>
+<span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Jones, M. B.</span>, <span class="refAuthor">Steele, O.</span>, <span class="refAuthor">Daisuke, A.</span>, and <span class="refAuthor">L. Lundblade</span>, <span class="refTitle">"Use of Hybrid Public-Key Encryption (HPKE) with CBOR Object Signing and Encryption (COSE)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-cose-hpke-25</span>, <time datetime="2026-04-07" class="refDate">7 April 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-cose-hpke-25">https://datatracker.ietf.org/doc/html/draft-ietf-cose-hpke-25</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="JOSE-HPKE">[JOSE-HPKE]</dt>
+        <dd>
+<span class="refAuthor">Reddy.K, T.</span>, <span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Banerjee, A.</span>, <span class="refAuthor">Steele, O.</span>, and <span class="refAuthor">M. B. Jones</span>, <span class="refTitle">"Use of Hybrid Public Key Encryption (HPKE) with JSON Web Encryption (JWE)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-hpke-encrypt-17</span>, <time datetime="2026-05-11" class="refDate">11 May 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-hpke-encrypt-17">https://datatracker.ietf.org/doc/html/draft-ietf-jose-hpke-encrypt-17</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="JPA">[JPA]</dt>
+        <dd>
+<span class="refAuthor">Jones, M. B.</span>, <span class="refAuthor">Waite, D.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Proof Algorithms"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-proof-algorithms-13</span>, <time datetime="2026-03-02" class="refDate">2 March 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-13">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-13</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="JPT">[JPT]</dt>
+        <dd>
+<span class="refAuthor">Jones, M. B.</span>, <span class="refAuthor">Waite, D.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Proof Token and CBOR Proof Token"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-proof-token-13</span>, <time datetime="2026-03-02" class="refDate">2 March 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-token-13">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-token-13</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="JWP">[JWP]</dt>
+        <dd>
+<span class="refAuthor">Waite, D.</span>, <span class="refAuthor">Jones, M. B.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Web Proof"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-web-proof-13</span>, <time datetime="2026-03-02" class="refDate">2 March 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-13">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-13</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8174">[RFC8174]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9334">[RFC9334]</dt>
+        <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Thaler, D.</span>, <span class="refAuthor">Richardson, M.</span>, <span class="refAuthor">Smith, N.</span>, and <span class="refAuthor">W. Pan</span>, <span class="refTitle">"Remote ATtestation procedureS (RATS) Architecture"</span>, <span class="seriesInfo">RFC 9334</span>, <span class="seriesInfo">DOI 10.17487/RFC9334</span>, <time datetime="2023-01" class="refDate">January 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9334">https://www.rfc-editor.org/rfc/rfc9334</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9711">[RFC9711]</dt>
+        <dd>
+<span class="refAuthor">Lundblade, L.</span>, <span class="refAuthor">Mandyam, G.</span>, <span class="refAuthor">O'Donoghue, J.</span>, and <span class="refAuthor">C. Wallace</span>, <span class="refTitle">"The Entity Attestation Token (EAT)"</span>, <span class="seriesInfo">RFC 9711</span>, <span class="seriesInfo">DOI 10.17487/RFC9711</span>, <time datetime="2025-04" class="refDate">April 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9711">https://www.rfc-editor.org/rfc/rfc9711</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SD-CWT">[SD-CWT]</dt>
+        <dd>
+<span class="refAuthor">Prorock, M.</span>, <span class="refAuthor">Steele, O.</span>, <span class="refAuthor">Birkholz, H.</span>, and <span class="refAuthor">R. Mahy</span>, <span class="refTitle">"Selective Disclosure CBOR Web Tokens (SD-CWT)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-spice-sd-cwt-07</span>, <time datetime="2026-03-02" class="refDate">2 March 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-spice-sd-cwt-07">https://datatracker.ietf.org/doc/html/draft-ietf-spice-sd-cwt-07</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SD-JWT">[SD-JWT]</dt>
+      <dd>
+<span class="refAuthor">Fett, D.</span>, <span class="refAuthor">Yasuda, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Selective Disclosure for JSON Web Tokens"</span>, <span class="seriesInfo">RFC 9901</span>, <span class="seriesInfo">DOI 10.17487/RFC9901</span>, <time datetime="2025-11" class="refDate">November 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9901">https://www.rfc-editor.org/rfc/rfc9901</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-7.2">
+<section id="section-8.2">
         <h3 id="name-informative-references">
-<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="CMW">[CMW]</dt>
         <dd>
 <span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Smith, N.</span>, <span class="refAuthor">Fossati, T.</span>, <span class="refAuthor">Tschofenig, H.</span>, and <span class="refAuthor">D. Glaze</span>, <span class="refTitle">"RATS Conceptual Messages Wrapper (CMW)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-rats-msg-wrap-23</span>, <time datetime="2025-12-11" class="refDate">11 December 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-rats-msg-wrap-23">https://datatracker.ietf.org/doc/html/draft-ietf-rats-msg-wrap-23</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="GDPR">[GDPR]</dt>
+<dt id="I-D.ietf-lamps-csr-attestation">[I-D.ietf-lamps-csr-attestation]</dt>
         <dd>
-<span class="refAuthor">European Parliament</span>, <span class="refTitle">"General Data Protection Regulation"</span>, <span>n.d.</span>, <span>&lt;<a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0679-20160504">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0679-20160504</a>&gt;</span>. </dd>
+<span class="refAuthor">Ounsworth, M.</span>, <span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Wiseman, M.</span>, and <span class="refAuthor">N. Smith</span>, <span class="refTitle">"Use of Remote Attestation with Certification Signing Requests"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-lamps-csr-attestation-27</span>, <time datetime="2026-05-20" class="refDate">20 May 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-csr-attestation-27">https://datatracker.ietf.org/doc/html/draft-ietf-lamps-csr-attestation-27</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="IAB-Statement-2023">[IAB-Statement-2023]</dt>
         <dd>
 <span class="refAuthor">Internet Architecture Board</span>, <span class="refTitle">"IAB Statement on the Risks of Attestation of Software and Hardware on the Open Internet"</span>, <span>n.d.</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/statement-iab-statement-on-the-risks-of-attestation-of-software-and-hardware-on-the-open-internet/">https://datatracker.ietf.org/doc/statement-iab-statement-on-the-risks-of-attestation-of-software-and-hardware-on-the-open-internet/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="WebAuthn2">[WebAuthn2]</dt>
+<dt id="RFC5280">[RFC5280]</dt>
+        <dd>
+<span class="refAuthor">Cooper, D.</span>, <span class="refAuthor">Santesson, S.</span>, <span class="refAuthor">Farrell, S.</span>, <span class="refAuthor">Boeyen, S.</span>, <span class="refAuthor">Housley, R.</span>, and <span class="refAuthor">W. Polk</span>, <span class="refTitle">"Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"</span>, <span class="seriesInfo">RFC 5280</span>, <span class="seriesInfo">DOI 10.17487/RFC5280</span>, <time datetime="2008-05" class="refDate">May 2008</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5280">https://www.rfc-editor.org/rfc/rfc5280</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC5914">[RFC5914]</dt>
+        <dd>
+<span class="refAuthor">Housley, R.</span>, <span class="refAuthor">Ashmore, S.</span>, and <span class="refAuthor">C. Wallace</span>, <span class="refTitle">"Trust Anchor Format"</span>, <span class="seriesInfo">RFC 5914</span>, <span class="seriesInfo">DOI 10.17487/RFC5914</span>, <time datetime="2010-06" class="refDate">June 2010</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5914">https://www.rfc-editor.org/rfc/rfc5914</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6973">[RFC6973]</dt>
+        <dd>
+<span class="refAuthor">Cooper, A.</span>, <span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Aboba, B.</span>, <span class="refAuthor">Peterson, J.</span>, <span class="refAuthor">Morris, J.</span>, <span class="refAuthor">Hansen, M.</span>, and <span class="refAuthor">R. Smith</span>, <span class="refTitle">"Privacy Considerations for Internet Protocols"</span>, <span class="seriesInfo">RFC 6973</span>, <span class="seriesInfo">DOI 10.17487/RFC6973</span>, <time datetime="2013-07" class="refDate">July 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6973">https://www.rfc-editor.org/rfc/rfc6973</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7250">[RFC7250]</dt>
+        <dd>
+<span class="refAuthor">Wouters, P., Ed.</span>, <span class="refAuthor">Tschofenig, H., Ed.</span>, <span class="refAuthor">Gilmore, J.</span>, <span class="refAuthor">Weiler, S.</span>, and <span class="refAuthor">T. Kivinen</span>, <span class="refTitle">"Using Raw Public Keys in Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"</span>, <span class="seriesInfo">RFC 7250</span>, <span class="seriesInfo">DOI 10.17487/RFC7250</span>, <time datetime="2014-06" class="refDate">June 2014</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7250">https://www.rfc-editor.org/rfc/rfc7250</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7517">[RFC7517]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refTitle">"JSON Web Key (JWK)"</span>, <span class="seriesInfo">RFC 7517</span>, <span class="seriesInfo">DOI 10.17487/RFC7517</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7517">https://www.rfc-editor.org/rfc/rfc7517</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9474">[RFC9474]</dt>
+        <dd>
+<span class="refAuthor">Denis, F.</span>, <span class="refAuthor">Jacobs, F.</span>, and <span class="refAuthor">C. A. Wood</span>, <span class="refTitle">"RSA Blind Signatures"</span>, <span class="seriesInfo">RFC 9474</span>, <span class="seriesInfo">DOI 10.17487/RFC9474</span>, <time datetime="2023-10" class="refDate">October 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9474">https://www.rfc-editor.org/rfc/rfc9474</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9497">[RFC9497]</dt>
+        <dd>
+<span class="refAuthor">Davidson, A.</span>, <span class="refAuthor">Faz-Hernandez, A.</span>, <span class="refAuthor">Sullivan, N.</span>, and <span class="refAuthor">C. A. Wood</span>, <span class="refTitle">"Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups"</span>, <span class="seriesInfo">RFC 9497</span>, <span class="seriesInfo">DOI 10.17487/RFC9497</span>, <time datetime="2023-12" class="refDate">December 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9497">https://www.rfc-editor.org/rfc/rfc9497</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9576">[RFC9576]</dt>
+        <dd>
+<span class="refAuthor">Davidson, A.</span>, <span class="refAuthor">Iyengar, J.</span>, and <span class="refAuthor">C. A. Wood</span>, <span class="refTitle">"The Privacy Pass Architecture"</span>, <span class="seriesInfo">RFC 9576</span>, <span class="seriesInfo">DOI 10.17487/RFC9576</span>, <time datetime="2024-06" class="refDate">June 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9576">https://www.rfc-editor.org/rfc/rfc9576</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9577">[RFC9577]</dt>
+        <dd>
+<span class="refAuthor">Pauly, T.</span>, <span class="refAuthor">Valdez, S.</span>, and <span class="refAuthor">C. A. Wood</span>, <span class="refTitle">"The Privacy Pass HTTP Authentication Scheme"</span>, <span class="seriesInfo">RFC 9577</span>, <span class="seriesInfo">DOI 10.17487/RFC9577</span>, <time datetime="2024-06" class="refDate">June 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9577">https://www.rfc-editor.org/rfc/rfc9577</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9578">[RFC9578]</dt>
+        <dd>
+<span class="refAuthor">Celi, S.</span>, <span class="refAuthor">Davidson, A.</span>, <span class="refAuthor">Valdez, S.</span>, and <span class="refAuthor">C. A. Wood</span>, <span class="refTitle">"Privacy Pass Issuance Protocols"</span>, <span class="seriesInfo">RFC 9578</span>, <span class="seriesInfo">DOI 10.17487/RFC9578</span>, <time datetime="2024-06" class="refDate">June 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9578">https://www.rfc-editor.org/rfc/rfc9578</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9597">[RFC9597]</dt>
       <dd>
-<span class="refAuthor">Word Wide Web Consortium</span>, <span class="refTitle">"Web Authentication: An API for accessing Public Key Credentials Level 2"</span>, <span>n.d.</span>, <span>&lt;<a href="https://www.w3.org/TR/webauthn-2/">https://www.w3.org/TR/webauthn-2/</a>&gt;</span>. </dd>
+<span class="refAuthor">Looker, T.</span> and <span class="refAuthor">M.B. Jones</span>, <span class="refTitle">"CBOR Web Token (CWT) Claims in COSE Headers"</span>, <span class="seriesInfo">RFC 9597</span>, <span class="seriesInfo">DOI 10.17487/RFC9597</span>, <time datetime="2024-06" class="refDate">June 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9597">https://www.rfc-editor.org/rfc/rfc9597</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1427,8 +1757,8 @@ Instead, Verifies <span class="bcp14">MUST</span> provide an encryption credenti
 </div>
 <div id="authors-addresses">
 <section id="appendix-B">
-      <h2 id="name-authors-address">
-<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
       </h2>
 <address class="vcard">
         <div dir="auto" class="left"><span class="fn nameRole">Mike Ounsworth</span></div>
@@ -1436,6 +1766,14 @@ Instead, Verifies <span class="bcp14">MUST</span> provide an encryption credenti
 <div class="email">
 <span>Email:</span>
 <a href="mailto:mike@ounsworth.ca" class="email">mike@ounsworth.ca</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Hannes Tschofenig</span></div>
+<div dir="auto" class="left"><span class="org">University of the Bundeswehr Munich</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:hannes.tschofenig@gmx.net" class="email">hannes.tschofenig@gmx.net</a>
 </div>
 </address>
 </section>
