@@ -8,7 +8,7 @@
 <meta content="Mike Ounsworth" name="author">
 <meta content="Hannes Tschofenig" name="author">
 <meta content='
-       This document identifies an omission in the Remote ATestation procedureS architecture where an Attester can be forced to disclose sensitive information to a malicious Verifier, or victim Verifier to a malicious Relying Party. This over-disclosure can include revealing sensitive measurements, stable identifiers, device fingerprints, vendor information, or conclusions derived from Evidence. We term this "Coercive use of RATS".  This document defines a privacy framework for Remote Attestation that identifies this threat surfaces; classifies claims produced by Attesters and Presenters; restricts sensitive Evidence to authorized Trusted Verifiers using confidentiality protection; and describes privacy-preserving Attestation Results based on data minimization, Selective Disclosure, and Zero-Knowledge Proofs. 
+       This document extends the RATS Architecture to consider "coercive uses of RATS" where a malicious Verifier or Relying Party uses RATS protocols to extract sensitive information from an Attester or a victim Verifier that it would not otherwise be inclined to disclose.  This over-disclosure can include revealing sensitive measurements, stable identifiers, device fingerprints, vendor information, or conclusions derived from Evidence.  This document defines a privacy framework for Remote Attestation that identifies this threat surfaces; classifies claims produced by Attesters and Presenters; restricts sensitive Evidence disclosure to authorized Trusted Verifiers using confidentiality protection; and describes privacy-preserving Attestation Results based on data minimization, Selective Disclosure, and Zero-Knowledge Proofs. 
     ' name="description">
 <meta content="xml2rfc 3.33.0" name="generator">
 <meta content="remote attestation" name="keyword">
@@ -1051,7 +1051,7 @@ svg :is([fill="white"], [fill^="#fff"]) {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Ounsworth &amp; Tschofenig</td>
-<td class="center">Expires 22 November 2026</td>
+<td class="center">Expires 23 November 2026</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1064,12 +1064,12 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <dd class="internet-draft">draft-ounsworth-rats-privacy-framework-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-05-21" class="published">21 May 2026</time>
+<time datetime="2026-05-22" class="published">22 May 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2026-11-22">22 November 2026</time></dd>
+<dd class="expires"><time datetime="2026-11-23">23 November 2026</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1086,7 +1086,7 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <h1 id="title">Privacy Framework for Remote ATtestation procedureS</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document identifies an omission in the Remote ATestation procedureS architecture where an Attester can be forced to disclose sensitive information to a malicious Verifier, or victim Verifier to a malicious Relying Party. This over-disclosure can include revealing sensitive measurements, stable identifiers, device fingerprints, vendor information, or conclusions derived from Evidence. We term this "Coercive use of RATS".  This document defines a privacy framework for Remote Attestation that identifies this threat surfaces; classifies claims produced by Attesters and Presenters; restricts sensitive Evidence to authorized Trusted Verifiers using confidentiality protection; and describes privacy-preserving Attestation Results based on data minimization, Selective Disclosure, and Zero-Knowledge Proofs.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document extends the RATS Architecture to consider "coercive uses of RATS" where a malicious Verifier or Relying Party uses RATS protocols to extract sensitive information from an Attester or a victim Verifier that it would not otherwise be inclined to disclose.  This over-disclosure can include revealing sensitive measurements, stable identifiers, device fingerprints, vendor information, or conclusions derived from Evidence.  This document defines a privacy framework for Remote Attestation that identifies this threat surfaces; classifies claims produced by Attesters and Presenters; restricts sensitive Evidence disclosure to authorized Trusted Verifiers using confidentiality protection; and describes privacy-preserving Attestation Results based on data minimization, Selective Disclosure, and Zero-Knowledge Proofs.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <div id="status-of-memo">
 <section id="section-boilerplate.1">
@@ -1107,7 +1107,7 @@ svg :is([fill="white"], [fill^="#fff"]) {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 22 November 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 23 November 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1244,9 +1244,9 @@ svg :is([fill="white"], [fill^="#fff"]) {
         </h3>
 <p id="section-1.1-1">In its conception, remote attestation focuses on measured boot where Evidence typically consists of measurements of hardware, firmware, and software components.
 This data is often treated as operational security data rather than privacy-sensitive data.
-The RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> assumes that the purpose of remote attestation is for the Attester to prove its own trustworthiness to a Verifier or Relying Party, but it does not consider that the Verifier or Relying Party could be malicious and coercively using Remote Attestation to extract sensitive data from an Attester.
-This document challenges that assumption and provides a framework under which remote attestation technology can safely grow to include sensitive claims and sensitive conclusions derived from those claims.
-This motivates the need for the Verifier or Relying Party to be authenticated and for the Attester producing Evidence and the honest Verifier producing Attestation Results to minimize the amount of data disclosed.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+The RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> assumes that the purpose of remote attestation is for the Attester to prove its own trustworthiness to a Verifier or Relying Party, but it considers only in passing that the Verifier or Relying Party could be malicious and coercively using Remote Attestation to extract sensitive data from an Attester.
+This document challenges that assumption and fills in the gaps by providing a framework that can be applied consistently across RATS under which sensitive claims and sensitive conclusions derived from those claims can be safely handled by all RATS entities.
+While the RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> mentions in passing the need for a Verifier to be authenticated, and the Entity Attestation Token (EAT) <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span> includes a mechanism for encrypting Evidence, this document provides a framework for doing this in a consistent manner.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <p id="section-1.1-2">This document uses the privacy terminology from <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span> rather than relying on jurisdiction-specific legal terms.
 RFC 6973 defines an Identity as any subset of an individual's attributes, including names, that identifies the individual within a given context.
 It defines an Identifier as a data object uniquely referring to an entity in some context.
