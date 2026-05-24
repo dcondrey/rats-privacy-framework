@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-05-21T03:37:47.908505+00:00",
+  "timestamp": "2026-05-24T03:33:10.546291+00:00",
   "repo": "CrypticForest/rats-privacy-framework",
   "labels": [
     {
@@ -73,24 +73,26 @@
       "id": "PR_kwDOQ91nJc7auIL9",
       "title": "Updated draft to include data minimization.",
       "url": "https://github.com/CrypticForest/rats-privacy-framework/pull/2",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "hannestschofenig",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "I have made an attempt to make the data minization aspect stronger in the draft.\r\nWhile I have made several changes, I am only about 80% happy with the edits. So, there will be more work.",
       "createdAt": "2026-05-12T14:42:21Z",
-      "updatedAt": "2026-05-20T16:46:56Z",
+      "updatedAt": "2026-05-21T15:13:33Z",
       "baseRepository": "CrypticForest/rats-privacy-framework",
       "baseRefName": "main",
       "baseRefOid": "13ebd3b44c0b0520448aa9597594d2afa3d1696c",
       "headRepository": "hannestschofenig/rats-privacy-framework",
       "headRefName": "extension",
-      "headRefOid": "22f51668a86f1d69db71caf3f43b9f1eaef0d056",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "bc8ad58cbbfca99fd48a2b453fa19e9d75588393",
+      "closedAt": "2026-05-21T15:13:32Z",
+      "mergedAt": "2026-05-21T15:13:32Z",
+      "mergedBy": "ounsworth",
+      "mergeCommit": {
+        "oid": "2ae2b5422c990d917c8a454f217d371c5bfc1445"
+      },
       "comments": [
         {
           "author": "ounsworth",
@@ -304,6 +306,46 @@
               "body": "The draft-ref syntax might not be right. Might have to fix it after merging.",
               "createdAt": "2026-05-20T15:53:14Z",
               "updatedAt": "2026-05-20T15:53:52Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQ91nJc8AAAABAozYSQ",
+          "commit": {
+            "abbreviatedOid": "22f5166"
+          },
+          "author": "hannestschofenig",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-05-21T14:22:12Z",
+          "updatedAt": "2026-05-21T14:22:12Z",
+          "comments": [
+            {
+              "originalPosition": 74,
+              "body": "Added.",
+              "createdAt": "2026-05-21T14:22:12Z",
+              "updatedAt": "2026-05-21T14:22:13Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQ91nJc8AAAABAo0DMg",
+          "commit": {
+            "abbreviatedOid": "22f5166"
+          },
+          "author": "hannestschofenig",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-05-21T14:23:39Z",
+          "updatedAt": "2026-05-21T14:23:40Z",
+          "comments": [
+            {
+              "originalPosition": 421,
+              "body": "Changed",
+              "createdAt": "2026-05-21T14:23:40Z",
+              "updatedAt": "2026-05-21T14:23:40Z"
             }
           ]
         }
