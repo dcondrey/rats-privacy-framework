@@ -5,8 +5,10 @@
 RATS                                                        M. Ounsworth
 Internet-Draft                                   Cryptic Forest Software
 Intended status: Informational                             H. Tschofenig
-Expires: 23 November 2026                                       UniBw M.
-                                                             22 May 2026
+Expires: 20 December 2026                                       UniBw M.
+                                                              G. Lehmann
+                                                                   H-BRS
+                                                            18 June 2026
 
 
           Privacy Framework for Remote ATtestation procedureS
@@ -43,7 +45,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 23 November 2026.
+   This Internet-Draft will expire on 20 December 2026.
 
 Copyright Notice
 
@@ -784,9 +786,9 @@ Table of Contents
               Reddy.K, T., Tschofenig, H., Banerjee, A., Steele, O., and
               M. B. Jones, "Use of Hybrid Public Key Encryption (HPKE)
               with JSON Web Encryption (JWE)", Work in Progress,
-              Internet-Draft, draft-ietf-jose-hpke-encrypt-17, 11 May
+              Internet-Draft, draft-ietf-jose-hpke-encrypt-20, 15 June
               2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
-              jose-hpke-encrypt-17>.
+              jose-hpke-encrypt-20>.
 
    [JPA]      Jones, M. B., Waite, D., and J. Miller, "JSON Proof
               Algorithms", Work in Progress, Internet-Draft, draft-ietf-
@@ -827,9 +829,9 @@ Table of Contents
 
    [SD-CWT]   Prorock, M., Steele, O., Birkholz, H., and R. Mahy,
               "Selective Disclosure CBOR Web Tokens (SD-CWT)", Work in
-              Progress, Internet-Draft, draft-ietf-spice-sd-cwt-07, 2
-              March 2026, <https://datatracker.ietf.org/doc/html/draft-
-              ietf-spice-sd-cwt-07>.
+              Progress, Internet-Draft, draft-ietf-spice-sd-cwt-08, 1
+              June 2026, <https://datatracker.ietf.org/doc/html/draft-
+              ietf-spice-sd-cwt-08>.
 
    [SD-JWT]   Fett, D., Yasuda, K., and B. Campbell, "Selective
               Disclosure for JSON Web Tokens", RFC 9901,
@@ -848,9 +850,9 @@ Table of Contents
               Ounsworth, M., Tschofenig, H., Birkholz, H., Wiseman, M.,
               and N. Smith, "Use of Remote Attestation with
               Certification Signing Requests", Work in Progress,
-              Internet-Draft, draft-ietf-lamps-csr-attestation-27, 20
-              May 2026, <https://datatracker.ietf.org/doc/html/draft-
-              ietf-lamps-csr-attestation-27>.
+              Internet-Draft, draft-ietf-lamps-csr-attestation-28, 16
+              June 2026, <https://datatracker.ietf.org/doc/html/draft-
+              ietf-lamps-csr-attestation-28>.
 
    [IAB-Statement-2023]
               Internet Architecture Board, "IAB Statement on the Risks
@@ -926,3 +928,8 @@ Authors' Addresses
    Hannes Tschofenig
    University of the Bundeswehr Munich
    Email: hannes.tschofenig@gmx.net
+
+
+   Guiliano Lehmann
+   University of Applied Sciences Bonn-Rhein-Sieg
+   Email: guiliano.lehmann@smail.inf.h-brs.de
