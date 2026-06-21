@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-05-24T03:33:10.546291+00:00",
+  "timestamp": "2026-06-21T04:09:14.736298+00:00",
   "repo": "CrypticForest/rats-privacy-framework",
   "labels": [
     {
@@ -346,6 +346,75 @@
               "body": "Changed",
               "createdAt": "2026-05-21T14:23:40Z",
               "updatedAt": "2026-05-21T14:23:40Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "id": "PR_kwDOQ91nJc7oBGiH",
+      "title": "Add Guiliano",
+      "url": "https://github.com/CrypticForest/rats-privacy-framework/pull/3",
+      "state": "MERGED",
+      "author": "hannestschofenig",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-06-18T15:33:39Z",
+      "updatedAt": "2026-06-18T16:10:22Z",
+      "baseRepository": "CrypticForest/rats-privacy-framework",
+      "baseRefName": "main",
+      "baseRefOid": "3ec1ceee7fc6b61f313166a5c2a2a29095d7f999",
+      "headRepository": "hannestschofenig/rats-privacy-framework",
+      "headRefName": "patch-1",
+      "headRefOid": "74b5b39a44457971013c928b33fa9ae401023ae6",
+      "closedAt": "2026-06-18T16:10:22Z",
+      "mergedAt": "2026-06-18T16:10:22Z",
+      "mergedBy": "ounsworth",
+      "mergeCommit": {
+        "oid": "d9e68a33b6317f1ad88e19c7c4289a2e50178bde"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOQ91nJc8AAAABDc0nHA",
+          "commit": {
+            "abbreviatedOid": "aa9eef0"
+          },
+          "author": "hannestschofenig",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-06-18T15:51:14Z",
+          "updatedAt": "2026-06-18T15:51:15Z",
+          "comments": [
+            {
+              "originalPosition": 37,
+              "body": "```suggestion\n    abbrev: H-BRS\n```",
+              "createdAt": "2026-06-18T15:51:14Z",
+              "updatedAt": "2026-06-18T15:51:15Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQ91nJc8AAAABDc1Ejw",
+          "commit": {
+            "abbreviatedOid": "4c86038"
+          },
+          "author": "hannestschofenig",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-06-18T15:52:19Z",
+          "updatedAt": "2026-06-18T15:52:19Z",
+          "comments": [
+            {
+              "originalPosition": 39,
+              "body": "```suggestion\n\n```",
+              "createdAt": "2026-06-18T15:52:19Z",
+              "updatedAt": "2026-06-18T15:52:19Z"
             }
           ]
         }
