@@ -237,6 +237,20 @@ Conformant Clients, which could be either an Attester directly, or a Presenter a
 Conformant Clients SHOULD have a mechanism to restrict released information based on the authorization level of the Verifier. A simple all-or-nothing approach would be refuse to return any Evidence except to authorized Verifiers who can access the entire content. Or, an Attester might have a "public" version of the Evidence with only minimal content. Or, an Attester might have a complex mechanism to authorize a given Verifier for a given category of claims or even for specific claims.
 
 
+## Claim-Category Release Policy
+
+The classification of claims defined in this document gives Attesters and Presenters a vocabulary for expressing which Verifiers are authorized to receive which kinds of Evidence.
+A claim-category release policy binds Verifier authorization to claim categories, providing a middle ground between the all-or-nothing and per-claim approaches described for Trusted Verifiers.
+
+A claim-category release policy associates each Trusted Verifier, or each trust anchor in the trust anchor store, with the set of claim categories that Verifiers chaining to it are authorized to request.
+A Conformant Client evaluates this policy before releasing Evidence: for a given Verifier, it releases claims whose category is authorized for that Verifier and withholds claims whose category is not.
+Because the categories in this document are defined over both Evidence and Attestation Result claims, the same policy vocabulary can be reused by a Verifier when deciding which categories of claim to carry into an Attestation Result for a given Relying Party.
+
+When a Verifier is authorized for more than one sensitive category, the Conformant Client SHOULD evaluate the authorized set as a whole rather than one category at a time, because claims that are individually authorized can, in aggregate, form a Fingerprint or Attester Identifier for a Verifier that was not authorized to correlate the Attester.
+A release policy SHOULD therefore be expressed in terms of the most sensitive classification that results from the combination of released claims, rather than the classification of each claim in isolation.
+Where claims of different categories are released to the same Verifier, the release policy SHOULD be enforced before encryption, so that claims outside the Verifier's authorized categories are not present in the ciphertext.
+A Conformant Client MAY maintain separate Evidence payloads for different authorization levels, such as a minimal payload releasable to any Verifier and one or more extended payloads releasable only to Verifiers authorized for specific categories.
+
 ## Evidence Encryption
 
 Conformant Clients MUST NOT release Evidence containing sensitive claims in plaintext.
