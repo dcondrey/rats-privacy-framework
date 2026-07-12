@@ -213,6 +213,22 @@ The main privacy concern is that Vendor Info can enable policy decisions based o
 Such policies can be appropriate within an explicit administrative trust boundary, such as an enterprise network, datacenter, or managed service environment.
 In open Internet deployments, devices SHOULD NOT disclose Vendor Info unless the device owner has explicitly consented to onboard the device into a service or network that requires this visibility.
 
+## Process and Provenance
+
+Process and Provenance information is any Evidence claim that describes how an artifact, image, or workload was produced or modified, rather than the runtime state of the Attesting Environment in which it executes.
+Examples include build pipeline and continuous integration identifiers, toolchain and compiler versions, source or configuration repository references, build or signing timestamps, records of authoring or editing steps, and patterns of interaction or effort involved in producing the artifact.
+Such claims can appear in Evidence that describes a software supply chain, a build environment, or the derivation history of a measured component.
+
+Process and Provenance information is privacy-sensitive because it can identify or correlate the individual, team, or organization that produced or modified an artifact, independently of any runtime measurement of the Attesting Environment.
+A build pipeline identifier, an account name embedded in a toolchain record, or a distinctive sequence of build timestamps can act as an Attester Identifier or contribute to a Fingerprint for the producing party rather than for the running device.
+Where the producer is associated with an individual or a small group, this information can also become identity-related information.
+Because provenance often accumulates over successive builds or edits, it can enable correlation of separate artifacts back to a common origin even when no runtime identifier is disclosed.
+
+Implementers SHOULD treat Process and Provenance claims with the same care as Vendor Info and Fingerprints, and SHOULD apply data minimization so that only the provenance needed for the Verifier's appraisal is produced.
+In open Internet deployments, Attesters SHOULD NOT disclose Process and Provenance claims unless the device or artifact owner has explicitly consented to onboard into a service or network that requires this visibility.
+Process and Provenance is a sensitive category, and Evidence carrying such claims is therefore subject to the confidentiality and Trusted Verifier requirements of this document.
+Where a Relying Party's policy can be satisfied without the underlying provenance, Verifiers SHOULD minimize or omit these claims from Attestation Results, or convey them using Selective Disclosure or Zero-Knowledge Proofs.
+
 ## Unclassified
 
 This document defines an unclassified claim as any claim that does not meet the definition of any of the categories above, and thus MAY be freely released from the device without any access control or confidentiality protection.
